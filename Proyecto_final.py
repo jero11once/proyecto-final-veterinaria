@@ -163,6 +163,85 @@ def mostrar_agenda(citas):
         if cita is not None:
             print("Horario:", cita["horario"], "| Mascota:", cita["mascota"], "| Servicio:", cita["servicio"], "| Responsable:", cita["responsable"], "| Costo total: $", cita["costo_total"])
 
+def modificar_responsable(mascotas, citas):
+    print("\n--- MODIFICAR RESPONSABLE ---")
+    if len(mascotas) == 0:
+        print("No hay mascotas registradas.")
+        return
+    nombre = input("Ingrese el nombre de la mascota: ").strip()
+    mascota = buscar_mascota(mascotas, nombre)
+    if mascota is None:
+        print("No se encontro ninguna mascota con ese nombre.")
+        return
+    cita = buscar_cita_por_mascota(citas, mascota["nombre"])
+    print("\nESTADO ANTES DEL CAMBIO:")
+    print("Mascota:", mascota["nombre"], "| Especie:", mascota["especie"], "| Responsable:", mascota["responsable"])
+    if cita is not None:
+        print("Cita activa -> Horario:", cita["horario"], "| Servicio:", cita["servicio"], "| Responsable en cita:", cita["responsable"])
+    nuevo_responsable = input("\nIngrese el nuevo responsable: ").strip()
+    if nuevo_responsable == "":
+        print("Error: El nuevo responsable no puede estar vacio.")
+        return
+    mascota["responsable"] = nuevo_responsable
+    if cita is not None:
+        cita["responsable"] = nuevo_responsable
+    print("\nESTADO DESPUES DEL CAMBIO:")
+    print("Mascota:", mascota["nombre"], "| Especie:", mascota["especie"], "| Responsable:", mascota["responsable"])
+    if cita is not None:
+        print("Cita activa -> Horario:", cita["horario"], "| Servicio:", cita["servicio"], "| Responsable en cita:", cita["responsable"])
+
+def cancelar_cita(citas):
+    print("\n--- CANCELAR CITA ---")
+    if len(citas) == 0:
+        print("No hay citas activas para cancelar.")
+        return
+    print("1. Buscar cita por nombre de mascota")
+    print("2. Buscar cita por horario")
+    opcion = input("Seleccione una opcion: ").strip()
+    cita_encontrada = None
+    if opcion == "1":
+        nombre = input("Ingrese el nombre de la mascota: ").strip()
+        cita_encontrada = buscar_cita_por_mascota(citas, nombre)
+    elif opcion == "2":
+        horario = input("Ingrese el horario (ej. 8:00): ").strip()
+        cita_encontrada = buscar_cita_por_horario(citas, horario)
+    else:
+        print("Opcion no valida.")
+        return
+    if cita_encontrada is None:
+        print("No se encontro una cita activa con esos datos.")
+        return
+    print("\nESTADO ANTES DE CANCELAR:")
+    print("Cita a cancelar -> Horario:", cita_encontrada["horario"], "| Mascota:", cita_encontrada["mascota"], "| Servicio:", cita_encontrada["servicio"], "| Costo total: $", cita_encontrada["costo_total"])
+    print("Horarios libres antes:", obtener_horarios_libres(citas))
+    citas.remove(cita_encontrada)
+    print("\nESTADO DESPUES DE CANCELAR:")
+    print("La cita de", cita_encontrada["mascota"], "fue cancelada y el horario", cita_encontrada["horario"], "quedo libre.")
+    print("Horarios libres ahora:", obtener_horarios_libres(citas))
+
+def mostrar_resumen(citas):
+    print("\n--- RESUMEN DEL DIA ---")
+    libres = obtener_horarios_libres(citas)
+    total_recaudado = 0.0
+    cant_consulta = 0
+    cant_vacunacion = 0
+    cant_bano = 0
+    for c in citas:
+        total_recaudado += c["costo_total"]
+        if c["servicio"] == "consulta":
+            cant_consulta += 1
+        elif c["servicio"] == "vacunacion":
+            cant_vacunacion += 1
+        elif c["servicio"] == "bano":
+            cant_bano += 1
+    print("Citas activas:", len(citas))
+    print("Horarios libres:", libres)
+    print("Total estimado recaudado: $", total_recaudado)
+    print("Cantidad por servicio:")
+    print("- Consulta:", cant_consulta)
+    print("- Vacunacion:", cant_vacunacion)
+    print("- Bano:", cant_bano)
+
 def main():
     mascotas = []
     citas = []
@@ -175,6 +254,9 @@ def main():
         print("2. Consultar mascotas y buscar por nombre")
         print("3. Agendar cita")
         print("4. Mostrar agenda")
+        print("5. Modificar responsable de una mascota")
+        print("6. Cancelar una cita")
+        print("7. Resumen")
         print("8. Salir")
         opcion = input("Seleccione una opcion: ").strip()
         if opcion == "1":
@@ -185,6 +267,12 @@ def main():
             agendar_cita(mascotas, citas)
         elif opcion == "4":
             mostrar_agenda(citas)
+        elif opcion == "5":
+            modificar_responsable(mascotas, citas)
+        elif opcion == "6":
+            cancelar_cita(citas)
+        elif opcion == "7":
+            mostrar_resumen(citas)
         elif opcion == "8":
             print("Saliendo del sistema...")
             break
