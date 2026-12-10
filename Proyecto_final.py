@@ -246,10 +246,6 @@ def main():
     mascotas = []
     citas = []
     while True:
-        print("\n==============================================")
-        print("PROYECTO FINAL 3 - CITAS VETERINARIAS")
-        print("Estudiante: Jeronimo Giraldo | Codigo: 81012")
-        print("==============================================")
         print("1. Registrar mascota")
         print("2. Consultar mascotas y buscar por nombre")
         print("3. Agendar cita")
